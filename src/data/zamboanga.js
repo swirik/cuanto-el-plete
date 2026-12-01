@@ -195,6 +195,34 @@ export const LANDMARKS = [
   },
 ]
 
+export function isInZamboanga(lat, lng) {
+  return (
+    Number.isFinite(lat) &&
+    Number.isFinite(lng) &&
+    lat >= 6.85 &&
+    lat <= 7.2 &&
+    lng >= 121.9 &&
+    lng <= 122.35
+  )
+}
+
+export function findNearestLandmark(lat, lng) {
+  let closest = LANDMARKS[0]
+  let minDistSq = Infinity
+
+  for (const landmark of LANDMARKS) {
+    const dLat = landmark.lat - lat
+    const dLng = landmark.lng - lng
+    const distSq = dLat * dLat + dLng * dLng
+    if (distSq < minDistSq) {
+      minDistSq = distSq
+      closest = landmark
+    }
+  }
+
+  return closest
+}
+
 export function getRecommendedJeepneys(origin, dest) {
   if (!origin || !dest) {
     return {
