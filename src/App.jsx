@@ -5,12 +5,14 @@ import {
   CheckCircle2,
   Compass,
   Crosshair,
+  Globe,
   Loader2,
   PhoneCall,
   ShieldAlert,
   X,
 } from 'lucide-react'
 import RouteMap from './components/RouteMap.jsx'
+import { LANGUAGES, TRANSLATIONS } from './data/i18n.js'
 import {
   COMPLAINT_CONTACTS,
   COMMUTER_PHRASES,
@@ -26,15 +28,23 @@ import {
   evaluateOvercharge,
   formatPeso,
   getRouteInfo,
+  roundQuarter,
 } from './utils/fareAndRoute.js'
 
 const TEST_QUOTES = [50, 60, 80, 100]
+const LANG_STORAGE_KEY = 'cuanto-lang'
 
-const GUIDE_TABS = [
-  { id: 'route', label: 'Jeepney Route' },
-  { id: 'phrases', label: 'Local Phrases' },
-  { id: 'report', label: 'Report Overcharge' },
-]
+function getInitialLanguage() {
+  try {
+    const saved = window.localStorage.getItem(LANG_STORAGE_KEY)
+    if (saved && TRANSLATIONS[saved]) {
+      return saved
+    }
+  } catch {
+    return 'en'
+  }
+  return 'en'
+}
 
 function sanitizeDecimalInput(value) {
   const cleaned = value.replace(/[^0-9.]/g, '')
@@ -47,20 +57,93 @@ function sanitizeDecimalInput(value) {
   return `${whole}${fraction}`
 }
 
+function formatCustomStop(stop, t) {
+  if (!stop) {
+    return null
+  }
+  if (stop.kind === 'gps') {
+    return {
+      ...stop,
+      name: t.myLocationNear.replace('{place}', stop.nearestShortName),
+      shortName: t.myLocationShort,
+    }
+  }
+  return {
+    ...stop,
+    name: t.pinnedNear.replace('{place}', stop.nearestShortName),
+    shortName: t.pinnedShort.replace('{place}', stop.nearestShortName),
+  }
+}
+
+function buildLocalizedBreakdowns(distanceKm, paxCount, isDiscounted, t) {
+  const extraTrikeKm = Math.ceil(Math.max(0, distanceKm - 1))
+  const trikeParts = [`₱35 (${t.firstKm})`]
+  if (extraTrikeKm > 0) {
+    trikeParts.push(`+ ₱${extraTrikeKm * 10} (${extraTrikeKm} ${t.extraKm} × ₱10)`)
+  }
+  if (paxCount === 3) {
+    trikeParts.push(`+ ₱10 (${t.thirdPax})`)
+  }
+  if (isDiscounted) {
+    trikeParts.push(`• ${t.discountApplied}`)
+  }
+
+  const extraJeepKm = Math.max(0, distanceKm - 4)
+
+  const tradParts = [`₱14 (${t.first4Km})`]
+  if (extraJeepKm > 0) {
+    tradParts.push(
+      `+ ${formatPeso(roundQuarter(extraJeepKm * 2))} (${extraJeepKm.toFixed(1)} ${t.extraKm} × ₱2)`,
+    )
+  }
+  if (isDiscounted) {
+    tradParts.push(`• ${t.discountApplied}`)
+  }
+
+  const modernParts = [`₱17 (${t.first4Km})`]
+  if (extraJeepKm > 0) {
+    modernParts.push(
+      `+ ${formatPeso(roundQuarter(extraJeepKm * 2.4))} (${extraJeepKm.toFixed(1)} ${t.extraKm} × ₱2.40)`,
+    )
+  }
+  if (isDiscounted) {
+    modernParts.push(`• ${t.discountApplied}`)
+  }
+
+  return {
+    tricycle: trikeParts.join(' '),
+    traditionalJeepney: tradParts.join(' '),
+    modernJeepney: modernParts.join(' '),
+  }
+}
+
 export default function App() {
+  const [lang, setLang] = useState(getInitialLanguage)
   const [originId, setOriginId] = useState(DEFAULT_TRIP.originId)
   const [destId, setDestId] = useState(DEFAULT_TRIP.destId)
   const [customOrigin, setCustomOrigin] = useState(null)
   const [customDest, setCustomDest] = useState(null)
   const [pinMode, setPinMode] = useState(null)
   const [isLocating, setIsLocating] = useState(false)
-  const [locationNotice, setLocationNotice] = useState('')
+  const [locationNoticeKey, setLocationNoticeKey] = useState('')
   const [paxCount, setPaxCount] = useState(2)
   const [isDiscounted, setIsDiscounted] = useState(false)
   const [quotedFare, setQuotedFare] = useState('')
   const [activeTab, setActiveTab] = useState('route')
   const [routeState, setRouteState] = useState({ key: '', data: null })
   const requestIdRef = useRef(0)
+
+  const t = TRANSLATIONS[lang] ?? TRANSLATIONS.en
+
+  const handleLanguageChange = (event) => {
+    const nextLang = event.target.value
+    setLang(nextLang)
+    try {
+      window.localStorage.setItem(LANG_STORAGE_KEY, nextLang)
+    } catch {
+      return
+    }
+  }
 
   const landmarkMap = useMemo(() => {
     const map = new Map()
@@ -81,8 +164,17 @@ export default function App() {
     return Array.from(groups.entries())
   }, [])
 
-  const origin = customOrigin || landmarkMap.get(originId) || LANDMARKS[0]
-  const dest = customDest || landmarkMap.get(destId) || LANDMARKS[1]
+  const resolvedCustomOrigin = useMemo(
+    () => formatCustomStop(customOrigin, t),
+    [customOrigin, t],
+  )
+  const resolvedCustomDest = useMemo(
+    () => formatCustomStop(customDest, t),
+    [customDest, t],
+  )
+
+  const origin = resolvedCustomOrigin || landmarkMap.get(originId) || LANDMARKS[0]
+  const dest = resolvedCustomDest || landmarkMap.get(destId) || LANDMARKS[1]
   const isSameStop = origin.id === dest.id
   const activeRouteKey = `${origin.id}:${origin.lat.toFixed(5)},${origin.lng.toFixed(5)}-${dest.id}:${dest.lat.toFixed(5)},${dest.lng.toFixed(5)}`
   const isRouting = routeState.key !== activeRouteKey
@@ -111,6 +203,11 @@ export default function App() {
     [effectiveDistanceKm, paxCount, isDiscounted],
   )
 
+  const breakdowns = useMemo(
+    () => buildLocalizedBreakdowns(effectiveDistanceKm, paxCount, isDiscounted, t),
+    [effectiveDistanceKm, paxCount, isDiscounted, t],
+  )
+
   const isSameSpotResult = isSameStop || Boolean(routeInfo && fares.isSamePoint)
 
   const jeepneyGuide = useMemo(
@@ -129,14 +226,14 @@ export default function App() {
     const value = event.target.value
     setCustomOrigin(null)
     setOriginId(value)
-    setLocationNotice('')
+    setLocationNoticeKey('')
   }
 
   const handleDestSelect = (event) => {
     const value = event.target.value
     setCustomDest(null)
     setDestId(value)
-    setLocationNotice('')
+    setLocationNoticeKey('')
   }
 
   const handleSwap = () => {
@@ -145,7 +242,7 @@ export default function App() {
     setCustomOrigin(customDest)
     setCustomDest(customOrigin)
     setPinMode(null)
-    setLocationNotice('')
+    setLocationNoticeKey('')
   }
 
   const handlePreset = (preset) => {
@@ -154,17 +251,15 @@ export default function App() {
     setOriginId(preset.originId)
     setDestId(preset.destId)
     setPinMode(null)
-    setLocationNotice('')
+    setLocationNoticeKey('')
   }
 
   const handleUseMyLocation = () => {
     setPinMode(null)
-    setLocationNotice('')
+    setLocationNoticeKey('')
 
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      setLocationNotice(
-        'Could not get GPS location. Pick a landmark or pin on the map instead.',
-      )
+      setLocationNoticeKey('gpsError')
       return
     }
 
@@ -176,28 +271,24 @@ export default function App() {
         const lng = position.coords.longitude
 
         if (!isInZamboanga(lat, lng)) {
-          setLocationNotice(
-            'Your GPS appears outside Zamboanga City. Pick a landmark or pin directly on the map.',
-          )
+          setLocationNoticeKey('gpsOutside')
           return
         }
 
         const nearest = findNearestLandmark(lat, lng)
         setCustomOrigin({
           id: 'gps-origin',
-          name: `My Location (near ${nearest.shortName})`,
-          shortName: 'My Location',
+          kind: 'gps',
+          nearestShortName: nearest.shortName,
           corridor: nearest.corridor,
           lat,
           lng,
         })
-        setLocationNotice('')
+        setLocationNoticeKey('')
       },
       () => {
         setIsLocating(false)
-        setLocationNotice(
-          'Could not get GPS location. Pick a landmark or pin on the map instead.',
-        )
+        setLocationNoticeKey('gpsError')
       },
       {
         enableHighAccuracy: true,
@@ -214,9 +305,7 @@ export default function App() {
       }
 
       if (!isInZamboanga(lat, lng)) {
-        setLocationNotice(
-          'Your pinned spot is outside Zamboanga City. Pick a landmark or pin inside Zamboanga City.',
-        )
+        setLocationNoticeKey('pinOutside')
         setPinMode(null)
         return
       }
@@ -225,8 +314,8 @@ export default function App() {
       const coordTag = `${lat.toFixed(5)}-${lng.toFixed(5)}`
       const pinnedStop = {
         id: `pin-${pinMode}-${coordTag}`,
-        name: `Pinned (near ${nearest.shortName})`,
-        shortName: `Pinned (${nearest.shortName})`,
+        kind: 'pin',
+        nearestShortName: nearest.shortName,
         corridor: nearest.corridor,
         lat,
         lng,
@@ -238,14 +327,14 @@ export default function App() {
         setCustomDest(pinnedStop)
       }
 
-      setLocationNotice('')
+      setLocationNoticeKey('')
       setPinMode(null)
     },
     [pinMode],
   )
 
   const handleTogglePinMode = (mode) => {
-    setLocationNotice('')
+    setLocationNoticeKey('')
     setPinMode((prev) => (prev === mode ? null : mode))
   }
 
@@ -253,43 +342,81 @@ export default function App() {
     setQuotedFare(sanitizeDecimalInput(event.target.value))
   }
 
+  const guideTabs = [
+    { id: 'route', label: t.tabRoute },
+    { id: 'phrases', label: t.tabPhrases },
+    { id: 'report', label: t.tabReport },
+  ]
+
+  const overchargeErrorText =
+    overchargeResult && !overchargeResult.isValid
+      ? overchargeResult.reason === 'invalid-low'
+        ? t.errorInvalidLow
+        : overchargeResult.reason === 'invalid-high'
+          ? t.errorInvalidHigh
+          : overchargeResult.reason === 'no-official-fare'
+            ? t.errorNoOfficialFare
+            : ''
+      : ''
+
   const verdictStyles = {
     fair: {
       banner: 'border-emerald-200 bg-emerald-50 text-emerald-950',
       badge: 'bg-emerald-600 text-white',
       icon: CheckCircle2,
-      detail: 'Matches the official Zamboanga City tricycle fare tariff.',
+      label: t.verdictFair,
+      detail: t.verdictFairDetail,
     },
     'slightly-high': {
       banner: 'border-amber-200 bg-amber-50 text-amber-950',
       badge: 'bg-amber-600 text-white',
       icon: AlertTriangle,
-      detail: 'Slightly above the official tariff. Confirm before riding.',
+      label: t.verdictSlightlyHigh,
+      detail: t.verdictSlightlyHighDetail,
     },
     overcharged: {
       banner: 'border-rose-200 bg-rose-50 text-rose-950',
       badge: 'bg-rose-600 text-white',
       icon: ShieldAlert,
-      detail: 'Well above the official ordinance rate. Decline or note the body number.',
+      label: t.verdictOvercharged,
+      detail: t.verdictOverchargedDetail,
     },
   }
+
+  const locationNotice = locationNoticeKey ? t[locationNoticeKey] : ''
 
   return (
     <div className="min-h-screen overflow-x-clip bg-slate-50 text-slate-900">
       <header className="z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md md:sticky md:top-0">
-        <div className="mx-auto flex w-full max-w-5xl items-center px-4 py-3.5 sm:px-6">
-          <div className="flex min-w-0 items-center gap-3">
+        <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-4 py-3.5 sm:px-6">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs">
               <Compass className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <h1 className="truncate text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">
+              <h1 className="truncate text-base font-extrabold tracking-tight text-slate-900 sm:text-xl">
                 Cuanto el Plete?
               </h1>
               <p className="truncate text-xs font-medium text-slate-500 sm:text-sm">
-                Zamboanga City Official Fare Guide
+                {t.subtitle}
               </p>
             </div>
+          </div>
+
+          <div className="relative shrink-0">
+            <Globe className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <select
+              aria-label={t.languageLabel}
+              value={lang}
+              onChange={handleLanguageChange}
+              className="min-h-[40px] rounded-full border border-slate-200 bg-slate-100 py-1 pr-3 pl-8 text-sm font-semibold text-slate-800 transition-colors hover:border-slate-300 focus:border-emerald-500 focus:bg-white focus:outline-none"
+            >
+              {Object.entries(LANGUAGES).map(([code, label]) => (
+                <option key={code} value={code}>
+                  {label}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
       </header>
@@ -309,7 +436,7 @@ export default function App() {
                         htmlFor="origin-select"
                         className="block text-[11px] font-bold tracking-wider text-slate-500 uppercase"
                       >
-                        From
+                        {t.from}
                       </label>
                       <button
                         type="button"
@@ -322,18 +449,18 @@ export default function App() {
                         ) : (
                           <Crosshair className="h-3 w-3" />
                         )}
-                        <span>{isLocating ? 'Locating...' : 'Use my location'}</span>
+                        <span>{isLocating ? t.locating : t.useMyLocation}</span>
                       </button>
                     </div>
                     <select
                       id="origin-select"
-                      value={customOrigin ? customOrigin.id : originId}
+                      value={resolvedCustomOrigin ? resolvedCustomOrigin.id : originId}
                       onChange={handleOriginSelect}
                       className="min-h-[48px] w-full min-w-0 bg-transparent text-base font-semibold text-slate-900 focus:outline-none"
                     >
-                      {customOrigin && (
-                        <option value={customOrigin.id}>
-                          {customOrigin.name}
+                      {resolvedCustomOrigin && (
+                        <option value={resolvedCustomOrigin.id}>
+                          {resolvedCustomOrigin.name}
                         </option>
                       )}
                       {groupedLandmarks.map(([area, stops]) => (
@@ -352,7 +479,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleSwap}
-                  aria-label="Swap origin and destination"
+                  aria-label={t.swapAria}
                   className="absolute top-1/2 right-3 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition-colors hover:border-emerald-500 hover:text-emerald-700"
                 >
                   <ArrowUpDown className="h-4 w-4" />
@@ -365,17 +492,17 @@ export default function App() {
                       htmlFor="dest-select"
                       className="block text-[11px] font-bold tracking-wider text-slate-500 uppercase"
                     >
-                      To
+                      {t.to}
                     </label>
                     <select
                       id="dest-select"
-                      value={customDest ? customDest.id : destId}
+                      value={resolvedCustomDest ? resolvedCustomDest.id : destId}
                       onChange={handleDestSelect}
                       className="min-h-[48px] w-full min-w-0 bg-transparent text-base font-semibold text-slate-900 focus:outline-none"
                     >
-                      {customDest && (
-                        <option value={customDest.id}>
-                          {customDest.name}
+                      {resolvedCustomDest && (
+                        <option value={resolvedCustomDest.id}>
+                          {resolvedCustomDest.name}
                         </option>
                       )}
                       {groupedLandmarks.map(([area, stops]) => (
@@ -427,7 +554,7 @@ export default function App() {
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    1–2 Passengers
+                    {t.pax12}
                   </button>
                   <button
                     type="button"
@@ -438,7 +565,7 @@ export default function App() {
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    3 Passengers (+₱10)
+                    {t.pax3}
                   </button>
                 </div>
 
@@ -454,7 +581,7 @@ export default function App() {
                   }`}
                 >
                   <span className="text-sm font-semibold">
-                    Senior Citizen / Student / PWD (20% Off)
+                    {t.discountToggle}
                   </span>
                   <span
                     className={`inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors ${
@@ -479,8 +606,8 @@ export default function App() {
                 </div>
                 <button
                   type="button"
-                  aria-label="Dismiss location notice"
-                  onClick={() => setLocationNotice('')}
+                  aria-label={t.dismissNoticeAria}
+                  onClick={() => setLocationNoticeKey('')}
                   className="shrink-0 rounded-full p-1 text-amber-700 hover:bg-amber-100"
                 >
                   <X className="h-4 w-4" />
@@ -505,7 +632,7 @@ export default function App() {
                     pinMode === 'origin' ? 'bg-white' : 'bg-emerald-600'
                   }`}
                 />
-                <span>Pin From</span>
+                <span>{t.pinFrom}</span>
               </button>
               <button
                 type="button"
@@ -521,7 +648,7 @@ export default function App() {
                     pinMode === 'dest' ? 'bg-white' : 'bg-rose-500'
                   }`}
                 />
-                <span>Pin To</span>
+                <span>{t.pinTo}</span>
               </button>
             </div>
 
@@ -534,6 +661,12 @@ export default function App() {
                 pinMode={pinMode}
                 onMapPick={handleMapPick}
                 onCancelPinMode={() => setPinMode(null)}
+                pinPromptOrigin={t.pinPromptOrigin}
+                pinPromptDest={t.pinPromptDest}
+                cancelLabel={t.cancelLabel}
+                minRideLabel={t.minRideLabel}
+                estPrefix={t.estPrefix}
+                updatingLabel={t.updatingRoute}
               />
             </div>
           </div>
@@ -543,15 +676,15 @@ export default function App() {
           <section className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-950 shadow-sm">
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
             <p className="text-sm leading-relaxed font-medium">
-              Origin and destination are at the same spot (
-              <strong className="font-bold">{origin.name}</strong>). Please
-              select two different points to calculate official fares.
+              {t.sameSpotPrefix} (
+              <strong className="font-bold">{origin.name}</strong>).{' '}
+              {t.sameSpotSuffix}
             </p>
           </section>
         ) : !routeInfo ? (
           <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
             <p className="text-sm font-medium text-slate-500">
-              Calculating road distance and official fares...
+              {t.calculatingFares}
             </p>
           </section>
         ) : (
@@ -561,7 +694,7 @@ export default function App() {
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-base font-bold text-slate-900">
-                      Tricycle
+                      {t.tricycle}
                     </span>
                     <span className="shrink-0 whitespace-nowrap rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">
                       Ord. 617
@@ -579,7 +712,7 @@ export default function App() {
                   </div>
                 </div>
                 <p className="mt-4 text-sm leading-relaxed text-slate-500">
-                  {fares.tricycle.breakdown}
+                  {breakdowns.tricycle}
                 </p>
               </article>
 
@@ -587,10 +720,10 @@ export default function App() {
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-base font-bold text-slate-900">
-                      Traditional Jeepney
+                      {t.traditionalJeepney}
                     </span>
                     <span className="shrink-0 whitespace-nowrap rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-bold text-white">
-                      Cheapest
+                      {t.cheapest}
                     </span>
                   </div>
                   <div className="mt-3 flex items-baseline gap-2.5">
@@ -605,7 +738,7 @@ export default function App() {
                   </div>
                 </div>
                 <p className="mt-4 text-sm leading-relaxed text-slate-500">
-                  {fares.traditionalJeepney.breakdown}
+                  {breakdowns.traditionalJeepney}
                 </p>
               </article>
 
@@ -613,10 +746,10 @@ export default function App() {
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-base font-bold text-slate-900">
-                      Modern Jeepney
+                      {t.modernJeepney}
                     </span>
                     <span className="shrink-0 whitespace-nowrap rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">
-                      Aircon
+                      {t.aircon}
                     </span>
                   </div>
                   <div className="mt-3 flex items-baseline gap-2.5">
@@ -631,18 +764,18 @@ export default function App() {
                   </div>
                 </div>
                 <p className="mt-4 text-sm leading-relaxed text-slate-500">
-                  {fares.modernJeepney.breakdown}
+                  {breakdowns.modernJeepney}
                 </p>
               </article>
             </div>
 
             {fares.savingsTraditional > 0 && (
               <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-950">
-                Save{' '}
+                {t.savingsBefore}
                 <strong className="font-extrabold text-emerald-700 tabular-nums">
                   {formatPeso(fares.savingsTraditional)}
-                </strong>{' '}
-                with a Traditional Jeepney instead of a Tricycle.
+                </strong>
+                {t.savingsAfter}
               </div>
             )}
           </section>
@@ -650,7 +783,7 @@ export default function App() {
 
         <section className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
           <h2 className="text-base font-bold text-slate-900 sm:text-lg">
-            Check if you&apos;re being overcharged
+            {t.overchargeHeading}
           </h2>
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -666,13 +799,13 @@ export default function App() {
                 disabled={isSameSpotResult || !routeInfo}
                 value={quotedFare}
                 onChange={handleQuotedChange}
-                placeholder="Enter driver's price"
+                placeholder={t.driverPricePlaceholder}
                 className="min-h-[52px] w-full rounded-xl border-2 border-slate-200 bg-white py-2.5 pr-11 pl-10 text-2xl font-bold text-slate-900 tabular-nums placeholder:text-base placeholder:font-medium placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"
               />
               {quotedFare && !isSameSpotResult && (
                 <button
                   type="button"
-                  aria-label="Clear quoted fare"
+                  aria-label={t.clearQuoteAria}
                   onClick={() => setQuotedFare('')}
                   className="absolute right-3 flex h-8 w-8 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                 >
@@ -700,13 +833,11 @@ export default function App() {
             </div>
           </div>
 
-          {overchargeResult &&
-            !overchargeResult.isValid &&
-            overchargeResult.message && (
-              <p className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-medium text-rose-800">
-                {overchargeResult.message}
-              </p>
-            )}
+          {overchargeErrorText && (
+            <p className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-medium text-rose-800">
+              {overchargeErrorText}
+            </p>
+          )}
 
           {overchargeResult &&
             overchargeResult.isValid &&
@@ -723,12 +854,12 @@ export default function App() {
                       <span
                         className={`rounded-full px-3 py-0.5 text-xs font-bold tracking-wide uppercase ${style.badge}`}
                       >
-                        {overchargeResult.label}
+                        {style.label}
                       </span>
                     </div>
                     <span className="text-base font-extrabold tabular-nums">
                       {overchargeResult.diffPeso === 0
-                        ? 'Exact official fare (0%)'
+                        ? t.exactOfficialFare
                         : `${sign}${formatPeso(overchargeResult.diffPeso)} (${pctSign}${overchargeResult.diffPercent}%)`}
                     </span>
                   </div>
@@ -743,10 +874,10 @@ export default function App() {
         <section className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5">
           <div
             role="tablist"
-            aria-label="Local Commuter Guide"
+            aria-label={t.tabRoute}
             className="grid grid-cols-3 gap-1 rounded-2xl bg-slate-100 p-1.5"
           >
-            {GUIDE_TABS.map((tab) => {
+            {guideTabs.map((tab) => {
               const isSelected = activeTab === tab.id
               return (
                 <button
@@ -772,7 +903,7 @@ export default function App() {
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-base font-bold text-slate-900">
-                    Recommended Jeepney Signboards
+                    {t.recommendedSignboards}
                   </span>
                   {!isSameSpotResult && (
                     <span
@@ -783,8 +914,8 @@ export default function App() {
                       }`}
                     >
                       {jeepneyGuide.transferNeeded
-                        ? '1 Transfer'
-                        : 'Direct Route'}
+                        ? t.oneTransfer
+                        : t.directRoute}
                     </span>
                   )}
                 </div>
@@ -818,7 +949,7 @@ export default function App() {
                       className="space-y-1 py-3.5 first:pt-0 last:pb-0"
                     >
                       <p className="text-sm font-medium text-slate-500">
-                        {phrase.situation}
+                        {t.phraseSituations[phrase.id] ?? phrase.situation}
                       </p>
                       <p className="text-base font-bold text-slate-900">
                         {phrase.chavacano.replaceAll('[Dest]', target)}
@@ -838,12 +969,11 @@ export default function App() {
             {activeTab === 'report' && (
               <div className="space-y-4">
                 <p className="text-base leading-relaxed text-slate-700">
-                  Always note the{' '}
+                  {t.reportIntroBefore}
                   <strong className="font-bold text-slate-900">
-                    tricycle body number
+                    {t.reportBodyNumber}
                   </strong>
-                  , time, and route before calling the Zamboanga City Tricycle
-                  Complaint Desk.
+                  {t.reportIntroAfter}
                 </p>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -863,7 +993,7 @@ export default function App() {
                       </div>
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-3 py-1.5 text-sm font-semibold text-white">
                         <PhoneCall className="h-4 w-4" />
-                        <span>Call</span>
+                        <span>{t.callLabel}</span>
                       </span>
                     </a>
                   ))}
@@ -875,7 +1005,7 @@ export default function App() {
       </main>
 
       <footer className="py-6 text-center text-xs text-slate-400">
-        Based on Zamboanga City Ordinance No. 617 &amp; LTFRB 2026
+        {t.footerCitation}
       </footer>
     </div>
   )

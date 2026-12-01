@@ -43,6 +43,12 @@ export default function RouteMap({
   pinMode = null,
   onMapPick,
   onCancelPinMode,
+  pinPromptOrigin = 'Tap map to set starting point',
+  pinPromptDest = 'Tap map to set destination',
+  cancelLabel = 'Cancel',
+  minRideLabel = 'min ride',
+  estPrefix = 'Est. ',
+  updatingLabel = 'Updating route...',
 }) {
   const containerRef = useRef(null)
   const mapRef = useRef(null)
@@ -163,11 +169,11 @@ export default function RouteMap({
     }).addTo(layerGroup)
 
     L.marker([origin.lat, origin.lng], { icon: originIcon })
-      .bindTooltip(`From: ${origin.shortName}`, { direction: 'top' })
+      .bindTooltip(origin.shortName, { direction: 'top' })
       .addTo(layerGroup)
 
     L.marker([dest.lat, dest.lng], { icon: destIcon })
-      .bindTooltip(`To: ${dest.shortName}`, { direction: 'top' })
+      .bindTooltip(dest.shortName, { direction: 'top' })
       .addTo(layerGroup)
 
     const bounds = L.latLngBounds([
@@ -217,9 +223,7 @@ export default function RouteMap({
       {pinMode && (
         <div className="absolute top-3 left-1/2 z-20 flex w-max max-w-[calc(100%-5.5rem)] -translate-x-1/2 items-center gap-2 rounded-full bg-slate-900/95 px-3.5 py-1.5 text-xs font-semibold text-white shadow-lg backdrop-blur-md sm:text-sm">
           <span className="truncate">
-            {pinMode === 'origin'
-              ? 'Tap map to set starting point'
-              : 'Tap map to set destination'}
+            {pinMode === 'origin' ? pinPromptOrigin : pinPromptDest}
           </span>
           <button
             type="button"
@@ -229,7 +233,7 @@ export default function RouteMap({
             }}
             className="shrink-0 rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold text-white transition-colors hover:bg-white/25"
           >
-            Cancel
+            {cancelLabel}
           </button>
         </div>
       )}
@@ -237,7 +241,7 @@ export default function RouteMap({
       {isLoading && !pinMode && (
         <div className="pointer-events-none absolute top-3 right-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-slate-900/85 px-3 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md">
           <Loader2 className="h-3.5 w-3.5 animate-spin" />
-          <span>Updating route...</span>
+          <span>{updatingLabel}</span>
         </div>
       )}
 
@@ -245,8 +249,9 @@ export default function RouteMap({
         <div className="pointer-events-none absolute bottom-3 left-3 z-10 inline-flex items-center gap-2 rounded-full bg-white/95 px-4 py-2 text-sm font-semibold text-slate-800 tabular-nums shadow-md backdrop-blur-md">
           <Navigation className="h-4 w-4 shrink-0 text-emerald-600" />
           <span>
-            {isFallbackRoute ? 'Est. ' : ''}
-            {route.distanceKm.toFixed(2)} km • ~{route.durationMin} min ride
+            {isFallbackRoute ? estPrefix : ''}
+            {route.distanceKm.toFixed(2)} km • ~{route.durationMin}{' '}
+            {minRideLabel}
           </span>
         </div>
       )}
