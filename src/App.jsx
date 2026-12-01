@@ -143,20 +143,27 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-slate-50 text-slate-900">
-      <header className="border-b border-slate-200/80 bg-white">
-        <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-2 px-4 py-3.5 sm:px-6">
-          <h1 className="text-base font-bold tracking-tight text-slate-950 sm:text-lg">
-            Cuanto el Plete?
-          </h1>
-          <span className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+    <div className="min-h-screen overflow-x-clip bg-[#F7F6F2] text-stone-900">
+      <div className="h-1 w-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500" />
+
+      <header className="border-b border-emerald-900/80 bg-emerald-950 text-white">
+        <div className="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-2 px-4 py-3.5 sm:px-6 sm:py-4">
+          <div className="min-w-0">
+            <h1 className="text-base font-extrabold tracking-tight text-white sm:text-lg">
+              Cuanto el Plete?
+            </h1>
+            <p className="text-xs font-medium text-emerald-200/80">
+              Zamboanga City Fare &amp; Route Guide
+            </p>
+          </div>
+          <span className="shrink-0 rounded-full border border-amber-400/35 bg-amber-400/15 px-3 py-1 text-[11px] font-semibold tracking-wide text-amber-200">
             Ord. No. 617 • LTFRB 2026
           </span>
         </div>
       </header>
 
       <main className="mx-auto w-full max-w-3xl space-y-4 px-4 py-4 sm:space-y-5 sm:px-6 sm:py-6">
-        <section className="space-y-3 rounded-2xl border border-slate-200/90 bg-white p-3.5 sm:p-4">
+        <section className="space-y-3 rounded-2xl border border-stone-200/80 bg-white p-3.5 shadow-sm sm:p-4">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
             <div className="relative min-w-0">
               <span className="pointer-events-none absolute top-1/2 left-3 h-2 w-2 -translate-y-1/2 rounded-full bg-emerald-600" />
@@ -165,7 +172,7 @@ export default function App() {
                 aria-label="Origin"
                 value={originId}
                 onChange={(event) => setOriginId(event.target.value)}
-                className="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pr-3 pl-7 text-sm font-medium text-slate-900 transition-colors focus:border-teal-600 focus:bg-white focus:outline-none"
+                className="w-full min-w-0 rounded-xl border border-stone-200 bg-stone-50/80 py-2.5 pr-3 pl-7 text-sm font-medium text-stone-900 transition-colors focus:border-emerald-700 focus:bg-white focus:outline-none"
               >
                 {groupedLandmarks.map(([area, stops]) => (
                   <optgroup key={area} label={area}>
@@ -184,7 +191,7 @@ export default function App() {
                 type="button"
                 onClick={handleSwap}
                 aria-label="Swap origin and destination"
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-stone-200 bg-stone-50 text-stone-600 transition-colors hover:border-emerald-700 hover:bg-emerald-50 hover:text-emerald-900"
               >
                 <ArrowLeftRight className="h-3.5 w-3.5" />
               </button>
@@ -197,7 +204,7 @@ export default function App() {
                 aria-label="Destination"
                 value={destId}
                 onChange={(event) => setDestId(event.target.value)}
-                className="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pr-3 pl-7 text-sm font-medium text-slate-900 transition-colors focus:border-teal-600 focus:bg-white focus:outline-none"
+                className="w-full min-w-0 rounded-xl border border-stone-200 bg-stone-50/80 py-2.5 pr-3 pl-7 text-sm font-medium text-stone-900 transition-colors focus:border-emerald-700 focus:bg-white focus:outline-none"
               >
                 {groupedLandmarks.map(([area, stops]) => (
                   <optgroup key={area} label={area}>
@@ -221,10 +228,10 @@ export default function App() {
                   key={preset.id}
                   type="button"
                   onClick={() => handlePreset(preset)}
-                  className={`shrink-0 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
+                  className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium transition-colors ${
                     isActive
-                      ? 'border-teal-700 bg-teal-50 text-teal-900'
-                      : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900'
+                      ? 'bg-emerald-900 text-white shadow-2xs'
+                      : 'bg-stone-100 text-stone-700 hover:bg-stone-200/80 hover:text-stone-900'
                   }`}
                 >
                   {preset.label}
@@ -233,15 +240,15 @@ export default function App() {
             })}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2.5">
-            <div className="inline-flex rounded-full border border-slate-200 bg-slate-50 p-0.5">
+          <div className="flex flex-wrap items-center gap-2 border-t border-stone-100 pt-2.5">
+            <div className="inline-flex rounded-full bg-stone-100 p-0.5">
               <button
                 type="button"
                 onClick={() => setPaxCount(2)}
                 className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
                   paxCount === 2
-                    ? 'bg-white text-slate-950 shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-emerald-900 text-white shadow-2xs'
+                    : 'text-stone-700 hover:text-stone-950'
                 }`}
               >
                 1–2 pax
@@ -251,8 +258,8 @@ export default function App() {
                 onClick={() => setPaxCount(3)}
                 className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
                   paxCount === 3
-                    ? 'bg-white text-slate-950 shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-emerald-900 text-white shadow-2xs'
+                    : 'text-stone-700 hover:text-stone-950'
                 }`}
               >
                 3 pax (+₱10)
@@ -264,10 +271,10 @@ export default function App() {
               role="switch"
               aria-checked={isDiscounted}
               onClick={() => setIsDiscounted((prev) => !prev)}
-              className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+              className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
                 isDiscounted
-                  ? 'border-teal-700 bg-teal-700 text-white'
-                  : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                  ? 'bg-emerald-900 text-white shadow-2xs'
+                  : 'bg-stone-100 text-stone-700 hover:bg-stone-200/80 hover:text-stone-950'
               }`}
             >
               Student / Senior / PWD (−20%)
@@ -276,14 +283,16 @@ export default function App() {
         </section>
 
         <section className="space-y-2">
-          <RouteMap
-            origin={origin}
-            dest={dest}
-            route={routeInfo}
-            isLoading={isRouting}
-          />
+          <div className="overflow-hidden rounded-2xl border border-stone-200 shadow-sm [&>div]:rounded-none [&>div]:border-0">
+            <RouteMap
+              origin={origin}
+              dest={dest}
+              route={routeInfo}
+              isLoading={isRouting}
+            />
+          </div>
           {!isSameStop && routeInfo && (
-            <p className="px-1 text-xs text-slate-500">
+            <p className="px-1 text-xs font-medium text-stone-500">
               {routeInfo.distanceKm.toFixed(2)} km road distance • ~
               {routeInfo.durationMin} min ride
             </p>
@@ -291,7 +300,7 @@ export default function App() {
         </section>
 
         {isSameStop ? (
-          <section className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50/80 p-3.5 text-amber-950">
+          <section className="flex items-start gap-2.5 rounded-2xl border border-amber-300/80 bg-amber-50 p-3.5 text-amber-950 shadow-sm">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
             <p className="text-xs leading-relaxed sm:text-sm">
               Origin and destination are both <strong>{origin.shortName}</strong>.
@@ -299,108 +308,114 @@ export default function App() {
             </p>
           </section>
         ) : !routeInfo || fares.isSamePoint ? (
-          <section className="rounded-2xl border border-slate-200 bg-white p-4">
-            <p className="text-xs font-medium text-slate-500">
+          <section className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-sm">
+            <p className="text-xs font-medium text-stone-500">
               Calculating road distance and official fares...
             </p>
           </section>
         ) : (
           <section className="space-y-2.5">
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-              <article className="rounded-2xl border border-slate-300 bg-white p-4">
+              <article className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-sm">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-slate-900">
+                  <span className="text-xs font-semibold text-stone-900">
                     Tricycle
                   </span>
-                  <span className="text-[11px] font-medium text-slate-500">
+                  <span className="text-[11px] font-medium text-stone-500">
                     Ord. 617
                   </span>
                 </div>
                 <div className="mt-2 flex items-baseline gap-2">
-                  <span className="text-2xl font-bold tracking-tight text-slate-950">
+                  <span className="text-3xl font-extrabold tracking-tight text-stone-950">
                     {formatPeso(fares.tricycle.final)}
                   </span>
                   {isDiscounted && (
-                    <span className="text-xs text-slate-400 line-through">
+                    <span className="text-xs text-stone-400 line-through">
                       {formatPeso(fares.tricycle.regular)}
                     </span>
                   )}
                 </div>
-                <p className="mt-2 text-xs leading-relaxed text-slate-500">
+                <p className="mt-2 text-xs leading-relaxed text-stone-500">
                   {fares.tricycle.breakdown}
                 </p>
               </article>
 
-              <article className="rounded-2xl border border-slate-200 bg-white p-4">
+              <article className="rounded-2xl border border-emerald-500/50 bg-emerald-50/40 p-4 shadow-sm">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-slate-900">
+                  <span className="text-xs font-semibold text-emerald-950">
                     Traditional Jeepney
                   </span>
-                  <span className="text-[11px] font-medium text-slate-500">
-                    LTFRB
+                  <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-900">
+                    Best Value
                   </span>
                 </div>
                 <div className="mt-2 flex items-baseline gap-2">
-                  <span className="text-2xl font-bold tracking-tight text-emerald-700">
+                  <span className="text-3xl font-extrabold tracking-tight text-emerald-900">
                     {formatPeso(fares.traditionalJeepney.final)}
                   </span>
                   {isDiscounted && (
-                    <span className="text-xs text-slate-400 line-through">
+                    <span className="text-xs text-stone-400 line-through">
                       {formatPeso(fares.traditionalJeepney.regular)}
                     </span>
                   )}
                 </div>
-                <p className="mt-2 text-xs leading-relaxed text-slate-500">
+                <p className="mt-2 text-xs leading-relaxed text-emerald-900/75">
                   {fares.traditionalJeepney.breakdown}
                 </p>
               </article>
 
-              <article className="rounded-2xl border border-slate-200 bg-white p-4">
+              <article className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-sm">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-slate-900">
+                  <span className="text-xs font-semibold text-stone-900">
                     Modern Jeepney
                   </span>
-                  <span className="text-[11px] font-medium text-slate-500">
+                  <span className="text-[11px] font-medium text-stone-500">
                     Aircon
                   </span>
                 </div>
                 <div className="mt-2 flex items-baseline gap-2">
-                  <span className="text-2xl font-bold tracking-tight text-teal-700">
+                  <span className="text-3xl font-extrabold tracking-tight text-stone-950">
                     {formatPeso(fares.modernJeepney.final)}
                   </span>
                   {isDiscounted && (
-                    <span className="text-xs text-slate-400 line-through">
+                    <span className="text-xs text-stone-400 line-through">
                       {formatPeso(fares.modernJeepney.regular)}
                     </span>
                   )}
                 </div>
-                <p className="mt-2 text-xs leading-relaxed text-slate-500">
+                <p className="mt-2 text-xs leading-relaxed text-stone-500">
                   {fares.modernJeepney.breakdown}
                 </p>
               </article>
             </div>
 
             {fares.savingsTraditional > 0 && (
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-900 sm:text-sm">
-                Save {formatPeso(fares.savingsTraditional)} with Traditional
-                Jeepney (or {formatPeso(fares.savingsModern)} with Modern
-                Jeepney) vs Tricycle.
+              <div className="rounded-xl bg-emerald-900 px-4 py-2.5 text-xs font-medium text-emerald-50 shadow-sm sm:text-sm">
+                Save{' '}
+                <span className="font-extrabold text-amber-300">
+                  {formatPeso(fares.savingsTraditional)}
+                </span>{' '}
+                with Traditional Jeepney (or{' '}
+                <span className="font-bold text-amber-300">
+                  {formatPeso(fares.savingsModern)}
+                </span>{' '}
+                with Modern Jeepney) vs Tricycle.
               </div>
             )}
           </section>
         )}
 
-        <section className="space-y-2.5 rounded-2xl border border-slate-200/90 bg-white p-3.5 sm:p-4">
+        <section className="space-y-2.5 rounded-2xl border border-stone-200/80 bg-white p-3.5 shadow-sm sm:p-4">
           <div className="flex flex-wrap items-center gap-2.5">
             <label
               htmlFor="quoted-fare-input"
-              className="text-xs font-semibold text-slate-700 sm:text-sm"
+              className="text-xs font-semibold text-stone-700 sm:text-sm"
             >
               Driver asked
             </label>
 
             <div className="relative flex w-32 items-center">
-              <span className="pointer-events-none absolute left-3 text-sm font-semibold text-slate-400">
+              <span className="pointer-events-none absolute left-3 text-sm font-semibold text-stone-400">
                 ₱
               </span>
               <input
@@ -412,14 +427,14 @@ export default function App() {
                 value={quotedFare}
                 onChange={handleQuotedChange}
                 placeholder="0"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-1.5 pr-7 pl-7 text-sm font-semibold text-slate-950 placeholder:text-slate-400 focus:border-teal-600 focus:bg-white focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-full rounded-xl border border-stone-200 bg-stone-50/80 py-1.5 pr-7 pl-7 text-sm font-semibold text-stone-950 placeholder:text-stone-400 focus:border-emerald-700 focus:bg-white focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
               />
               {quotedFare && !isSameStop && (
                 <button
                   type="button"
                   aria-label="Clear quoted fare"
                   onClick={() => setQuotedFare('')}
-                  className="absolute right-2 text-slate-400 hover:text-slate-700"
+                  className="absolute right-2 text-stone-400 hover:text-stone-700"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -456,17 +471,17 @@ export default function App() {
                 type="button"
                 disabled={isSameStop || !routeInfo || fares.isSamePoint}
                 onClick={() => setQuotedFare(String(amount))}
-                className={`rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                className={`rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
                   quotedFare === String(amount)
-                    ? 'border-slate-800 bg-slate-900 text-white'
-                    : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:text-slate-900'
+                    ? 'bg-emerald-900 text-white'
+                    : 'bg-stone-100 text-stone-700 hover:bg-stone-200/80 hover:text-stone-950'
                 }`}
               >
                 ₱{amount}
               </button>
             ))}
             {!isSameStop && routeInfo && !fares.isSamePoint && (
-              <span className="ml-auto text-[11px] text-slate-500">
+              <span className="ml-auto text-[11px] font-medium text-stone-500">
                 Official trike: {formatPeso(fares.tricycle.final)}
               </span>
             )}
@@ -481,11 +496,11 @@ export default function App() {
             )}
         </section>
 
-        <section className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white">
+        <section className="overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-sm">
           <div
             role="tablist"
             aria-label="Local Commuter Guide"
-            className="grid grid-cols-3 border-b border-slate-200 bg-slate-50/70"
+            className="grid grid-cols-3 border-b border-stone-200 bg-stone-50/80"
           >
             {GUIDE_TABS.map((tab) => {
               const isSelected = activeTab === tab.id
@@ -498,8 +513,8 @@ export default function App() {
                   onClick={() => setActiveTab(tab.id)}
                   className={`border-b-2 px-2 py-2.5 text-xs font-semibold transition-colors sm:text-sm ${
                     isSelected
-                      ? 'border-teal-700 bg-white text-slate-950'
-                      : 'border-transparent text-slate-500 hover:text-slate-800'
+                      ? 'border-emerald-800 bg-white text-emerald-950'
+                      : 'border-transparent text-stone-500 hover:text-stone-800'
                   }`}
                 >
                   {tab.label}
@@ -512,15 +527,15 @@ export default function App() {
             {activeTab === 'route' && (
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-slate-500">
+                  <span className="text-xs font-medium text-stone-500">
                     Recommended signboards
                   </span>
                   {!isSameStop && (
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                         jeepneyGuide.transferNeeded
-                          ? 'bg-amber-50 text-amber-800'
-                          : 'bg-emerald-50 text-emerald-800'
+                          ? 'bg-amber-100/80 text-amber-900'
+                          : 'bg-emerald-100/80 text-emerald-900'
                       }`}
                     >
                       {jeepneyGuide.transferNeeded
@@ -535,7 +550,7 @@ export default function App() {
                     {jeepneyGuide.signboards.map((board) => (
                       <span
                         key={board}
-                        className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-900"
+                        className="rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1 text-xs font-semibold text-stone-900"
                       >
                         {board}
                       </span>
@@ -543,14 +558,14 @@ export default function App() {
                   </div>
                 )}
 
-                <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">
+                <p className="text-xs leading-relaxed text-stone-600 sm:text-sm">
                   {jeepneyGuide.note}
                 </p>
               </div>
             )}
 
             {activeTab === 'phrases' && (
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-stone-100">
                 {COMMUTER_PHRASES.map((phrase) => {
                   const target = dest.shortName
                   return (
@@ -558,16 +573,16 @@ export default function App() {
                       key={phrase.id}
                       className="py-3 first:pt-0 last:pb-0"
                     >
-                      <p className="text-[11px] font-medium text-slate-400">
+                      <p className="text-[11px] font-medium text-stone-400">
                         {phrase.situation}
                       </p>
-                      <p className="mt-0.5 text-sm font-semibold text-slate-950">
+                      <p className="mt-0.5 text-sm font-semibold text-stone-950">
                         {phrase.chavacano.replaceAll('[Dest]', target)}
                       </p>
-                      <p className="mt-0.5 text-xs text-slate-600">
+                      <p className="mt-0.5 text-xs text-stone-600">
                         {phrase.filipino.replaceAll('[Dest]', target)}
                       </p>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-stone-400">
                         {phrase.english.replaceAll('[Dest]', target)}
                       </p>
                     </div>
@@ -578,10 +593,13 @@ export default function App() {
 
             {activeTab === 'report' && (
               <div className="space-y-3">
-                <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">
-                  Note the <strong className="text-slate-900">tricycle body number</strong>,
-                  time, and route before contacting the Zamboanga City Tricycle
-                  Complaint Desk.
+                <p className="text-xs leading-relaxed text-stone-600 sm:text-sm">
+                  Note the{' '}
+                  <strong className="text-stone-900">
+                    tricycle body number
+                  </strong>
+                  , time, and route before contacting the Zamboanga City
+                  Tricycle Complaint Desk.
                 </p>
 
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -589,17 +607,17 @@ export default function App() {
                     <a
                       key={contact.tel}
                       href={`tel:${contact.tel}`}
-                      className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 transition-colors hover:border-teal-600 hover:bg-teal-50/50"
+                      className="flex items-center justify-between rounded-xl border border-stone-200 bg-stone-50/80 px-3.5 py-2.5 transition-colors hover:border-emerald-700 hover:bg-emerald-50/50"
                     >
                       <div>
-                        <span className="block text-[11px] font-medium text-slate-500">
+                        <span className="block text-[11px] font-medium text-stone-500">
                           {contact.network}
                         </span>
-                        <span className="text-sm font-bold text-slate-950">
+                        <span className="text-sm font-bold text-stone-950">
                           {contact.display}
                         </span>
                       </div>
-                      <PhoneCall className="h-4 w-4 text-teal-700" />
+                      <PhoneCall className="h-4 w-4 text-emerald-800" />
                     </a>
                   ))}
                 </div>

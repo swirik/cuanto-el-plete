@@ -37,8 +37,8 @@ export const LANDMARKS = [
     shortName: 'KCC Mall',
     area: 'Central & Canelar',
     corridor: 'central',
-    lat: 6.9124,
-    lng: 122.0677,
+    lat: 6.9178,
+    lng: 122.0714,
   },
   {
     id: 'canelar',
@@ -46,8 +46,8 @@ export const LANDMARKS = [
     shortName: 'Canelar Barter',
     area: 'Central & Canelar',
     corridor: 'central',
-    lat: 6.9143,
-    lng: 122.0695,
+    lat: 6.9135,
+    lng: 122.0726,
   },
   {
     id: 'southway',
@@ -56,7 +56,7 @@ export const LANDMARKS = [
     area: 'Central & Canelar',
     corridor: 'central',
     lat: 6.9102,
-    lng: 122.0706,
+    lng: 122.073,
   },
   {
     id: 'sm-mindpro',
@@ -136,8 +136,8 @@ export const LANDMARKS = [
     shortName: 'Baliwasan',
     area: 'West & Airport',
     corridor: 'west',
-    lat: 6.9098,
-    lng: 122.0543,
+    lat: 6.9155,
+    lng: 122.0535,
   },
   {
     id: 'sta-maria',
@@ -145,8 +145,8 @@ export const LANDMARKS = [
     shortName: 'Sta. Maria',
     area: 'North & Pasonanca',
     corridor: 'north',
-    lat: 6.9255,
-    lng: 122.0714,
+    lat: 6.9268,
+    lng: 122.0735,
   },
   {
     id: 'pasonanca',
@@ -154,8 +154,8 @@ export const LANDMARKS = [
     shortName: 'Pasonanca Park',
     area: 'North & Pasonanca',
     corridor: 'north',
-    lat: 6.9445,
-    lng: 122.0717,
+    lat: 6.9495,
+    lng: 122.0712,
   },
   {
     id: 'tetuan',
@@ -163,8 +163,8 @@ export const LANDMARKS = [
     shortName: 'Tetuan Church',
     area: 'East Highway Corridor',
     corridor: 'east',
-    lat: 6.9154,
-    lng: 122.0858,
+    lat: 6.9172,
+    lng: 122.0885,
   },
   {
     id: 'guiwan',
@@ -172,8 +172,8 @@ export const LANDMARKS = [
     shortName: 'Guiwan',
     area: 'East Highway Corridor',
     corridor: 'east',
-    lat: 6.9248,
-    lng: 122.0942,
+    lat: 6.9235,
+    lng: 122.0965,
   },
   {
     id: 'putik',
@@ -190,8 +190,8 @@ export const LANDMARKS = [
     shortName: 'IBT Divisoria',
     area: 'East Highway Corridor',
     corridor: 'east',
-    lat: 6.9428,
-    lng: 122.1165,
+    lat: 6.9395,
+    lng: 122.1195,
   },
 ]
 
