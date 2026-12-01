@@ -1,8 +1,11 @@
 @import "tailwindcss";
 
 body {
-  background-color: #F7F6F2;
-  color: #1c1917;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: #f8fafc;
+  color: #0f172a;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 .leaflet-container {
