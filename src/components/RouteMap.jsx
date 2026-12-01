@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import L from 'leaflet'
-import { Loader2, Navigation, WifiOff } from 'lucide-react'
+import { Loader2, Navigation } from 'lucide-react'
 
 const ZAMBOANGA_CENTER = [6.912, 122.072]
 
@@ -191,7 +191,7 @@ export default function RouteMap({
     }
   }, [origin, dest, route])
 
-  const showFallbackBadge = !isLoading && !pinMode && route?.source === 'fallback'
+  const isFallbackRoute = route?.source === 'fallback'
   const showDistancePill =
     !isLoading &&
     origin &&
@@ -241,19 +241,11 @@ export default function RouteMap({
         </div>
       )}
 
-      {showFallbackBadge && (
-        <div className="pointer-events-none absolute top-3 right-3 z-10 inline-flex max-w-[calc(100%-4.5rem)] items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50/95 px-3 py-1.5 text-xs font-semibold text-amber-900 shadow-sm backdrop-blur-md">
-          <WifiOff className="h-3.5 w-3.5 shrink-0 text-amber-700" />
-          <span className="truncate">
-            Estimated road distance — offline fallback
-          </span>
-        </div>
-      )}
-
       {showDistancePill && (
         <div className="pointer-events-none absolute bottom-3 left-3 z-10 inline-flex items-center gap-2 rounded-full bg-white/95 px-4 py-2 text-sm font-semibold text-slate-800 tabular-nums shadow-md backdrop-blur-md">
           <Navigation className="h-4 w-4 shrink-0 text-emerald-600" />
           <span>
+            {isFallbackRoute ? 'Est. ' : ''}
             {route.distanceKm.toFixed(2)} km • ~{route.durationMin} min ride
           </span>
         </div>

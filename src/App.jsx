@@ -6,7 +6,6 @@ import {
   Compass,
   Crosshair,
   Loader2,
-  MapPin,
   PhoneCall,
   ShieldAlert,
   X,
@@ -278,7 +277,7 @@ export default function App() {
   return (
     <div className="min-h-screen overflow-x-clip bg-slate-50 text-slate-900">
       <header className="z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md md:sticky md:top-0">
-        <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+        <div className="mx-auto flex w-full max-w-5xl items-center px-4 py-3.5 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs">
               <Compass className="h-5 w-5" />
@@ -292,10 +291,6 @@ export default function App() {
               </p>
             </div>
           </div>
-
-          <span className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-600">
-            Ord. No. 617 • LTFRB 2026
-          </span>
         </div>
       </header>
 
@@ -495,45 +490,39 @@ export default function App() {
           </div>
 
           <div className="flex flex-col gap-2.5 lg:col-span-7">
-            <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 sm:text-sm">
-                <MapPin className="h-4 w-4 text-slate-400" />
-                <span>Pin on map</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleTogglePinMode('origin')}
-                  className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors ${
-                    pinMode === 'origin'
-                      ? 'border-emerald-600 bg-emerald-600 text-white shadow-xs'
-                      : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-500 hover:text-emerald-700'
+            <div className="flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => handleTogglePinMode('origin')}
+                className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors ${
+                  pinMode === 'origin'
+                    ? 'border-emerald-600 bg-emerald-600 text-white shadow-xs'
+                    : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-500 hover:text-emerald-700'
+                }`}
+              >
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    pinMode === 'origin' ? 'bg-white' : 'bg-emerald-600'
                   }`}
-                >
-                  <span
-                    className={`h-2 w-2 rounded-full ${
-                      pinMode === 'origin' ? 'bg-white' : 'bg-emerald-600'
-                    }`}
-                  />
-                  <span>Pin From</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleTogglePinMode('dest')}
-                  className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors ${
-                    pinMode === 'dest'
-                      ? 'border-rose-600 bg-rose-600 text-white shadow-xs'
-                      : 'border-slate-200 bg-white text-slate-700 hover:border-rose-500 hover:text-rose-700'
+                />
+                <span>Pin From</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleTogglePinMode('dest')}
+                className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors ${
+                  pinMode === 'dest'
+                    ? 'border-rose-600 bg-rose-600 text-white shadow-xs'
+                    : 'border-slate-200 bg-white text-slate-700 hover:border-rose-500 hover:text-rose-700'
+                }`}
+              >
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    pinMode === 'dest' ? 'bg-white' : 'bg-rose-500'
                   }`}
-                >
-                  <span
-                    className={`h-2 w-2 rounded-full ${
-                      pinMode === 'dest' ? 'bg-white' : 'bg-rose-500'
-                    }`}
-                  />
-                  <span>Pin To</span>
-                </button>
-              </div>
+                />
+                <span>Pin To</span>
+              </button>
             </div>
 
             <div className="relative h-[300px] w-full sm:h-[340px] lg:h-[420px]">
@@ -653,27 +642,16 @@ export default function App() {
                 <strong className="font-extrabold text-emerald-700 tabular-nums">
                   {formatPeso(fares.savingsTraditional)}
                 </strong>{' '}
-                on a Traditional Jeepney (or{' '}
-                <strong className="font-extrabold text-emerald-700 tabular-nums">
-                  {formatPeso(fares.savingsModern)}
-                </strong>{' '}
-                on a Modern Jeepney) compared to a Tricycle.
+                with a Traditional Jeepney instead of a Tricycle.
               </div>
             )}
           </section>
         )}
 
         <section className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-bold text-slate-900 sm:text-lg">
-              Check if you&apos;re being overcharged
-            </h2>
-            {!isSameSpotResult && routeInfo && (
-              <span className="rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700 tabular-nums">
-                Official tricycle fare: {formatPeso(fares.tricycle.final)}
-              </span>
-            )}
-          </div>
+          <h2 className="text-base font-bold text-slate-900 sm:text-lg">
+            Check if you&apos;re being overcharged
+          </h2>
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="relative flex flex-1 items-center">
@@ -895,6 +873,10 @@ export default function App() {
           </div>
         </section>
       </main>
+
+      <footer className="py-6 text-center text-xs text-slate-400">
+        Based on Zamboanga City Ordinance No. 617 &amp; LTFRB 2026
+      </footer>
     </div>
   )
 }
