@@ -1,0 +1,8 @@
+Project Rules for Cuanto el Plete:
+- Only edit files explicitly requested for the task.
+- Never modify package.json or package-lock.json.
+- Never install react-leaflet or any additional npm packages.
+- Use plain leaflet directly with CartoDB Voyager map tiles.
+- Use Tailwind CSS v4 with @tailwindcss/vite.
+- Use lucide-react for icons.
+- Write zero code comments in all files.
