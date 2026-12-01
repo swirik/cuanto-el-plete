@@ -75,6 +75,7 @@ export default function RouteMap({
       frameMap(map, viewTargetRef.current)
     }
 
+    map.invalidateSize({ animate: false })
     const mountTimer = window.setTimeout(handleFrame, 150)
     window.addEventListener('resize', handleFrame)
 
@@ -134,7 +135,12 @@ export default function RouteMap({
         center: [origin.lat, origin.lng],
       }
       frameMap(map, viewTargetRef.current)
-      return
+      const timer = window.setTimeout(() => {
+        frameMap(map, viewTargetRef.current)
+      }, 150)
+      return () => {
+        window.clearTimeout(timer)
+      }
     }
 
     const coords =
@@ -177,6 +183,12 @@ export default function RouteMap({
       bounds,
     }
     frameMap(map, viewTargetRef.current)
+    const timer = window.setTimeout(() => {
+      frameMap(map, viewTargetRef.current)
+    }, 150)
+    return () => {
+      window.clearTimeout(timer)
+    }
   }, [origin, dest, route])
 
   const showFallbackBadge = !isLoading && !pinMode && route?.source === 'fallback'
@@ -190,13 +202,17 @@ export default function RouteMap({
 
   return (
     <div
-      className={`relative h-[280px] w-full flex-1 overflow-hidden rounded-2xl border bg-slate-100 shadow-sm lg:h-full lg:min-h-[380px] ${
+      className={`relative h-[300px] w-full overflow-hidden rounded-2xl border bg-slate-100 shadow-sm sm:h-[340px] lg:h-[420px] ${
         pinMode
           ? 'border-emerald-500 ring-2 ring-emerald-500/30 [&_.leaflet-container]:!cursor-crosshair'
           : 'border-slate-200/80'
       }`}
     >
-      <div ref={containerRef} className="h-full w-full" />
+      <div
+        ref={containerRef}
+        className="h-full w-full"
+        style={{ width: '100%', height: '100%', minHeight: '300px' }}
+      />
 
       {pinMode && (
         <div className="absolute top-3 left-1/2 z-20 flex w-max max-w-[calc(100%-5.5rem)] -translate-x-1/2 items-center gap-2 rounded-full bg-slate-900/95 px-3.5 py-1.5 text-xs font-semibold text-white shadow-lg backdrop-blur-md sm:text-sm">

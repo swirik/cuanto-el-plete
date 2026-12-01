@@ -536,15 +536,17 @@ export default function App() {
               </div>
             </div>
 
-            <RouteMap
-              origin={origin}
-              dest={dest}
-              route={routeInfo}
-              isLoading={isRouting}
-              pinMode={pinMode}
-              onMapPick={handleMapPick}
-              onCancelPinMode={() => setPinMode(null)}
-            />
+            <div className="relative h-[300px] w-full sm:h-[340px] lg:h-[420px]">
+              <RouteMap
+                origin={origin}
+                dest={dest}
+                route={routeInfo}
+                isLoading={isRouting}
+                pinMode={pinMode}
+                onMapPick={handleMapPick}
+                onCancelPinMode={() => setPinMode(null)}
+              />
+            </div>
           </div>
         </section>
 
